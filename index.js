@@ -1,6 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import bookRouter from "./routes/book_routes.js";
+import categoryRouter from "./routes/Category_routes.js";
+import userRouter from "./routes/user_routes.js";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -15,6 +17,8 @@ app.get("/", (_req, resp) => {
 });
 
 app.use("/api/books", bookRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/users", userRouter);
 
 app.use((req, resp) => {
   resp.status(404).json({ message: `Route introuvable: ${req.method} ${req.originalUrl}` });
@@ -28,9 +32,22 @@ app.use((error, _req, resp, _next) => {
 });
 
 try {
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   console.log("DB connected");
-  app.listen(port, () => console.log(`Server is running on http://localhost:${port}`));
+  app.listen(port, async (error) => {
+    if (!error) {
+      console.log(`Server is running on http://localhost:${port}`);
+      return;
+    }
+
+    if (error.code === "EADDRINUSE") {
+      console.error(`Le port ${port} est déjà utilisé. Arrêtez l'ancien serveur ou modifiez PORT dans .env.`);
+    } else {
+      console.error("Erreur de démarrage HTTP :", error.message);
+    }
+    process.exitCode = 1;
+    await mongoose.disconnect();
+  });
 } catch (error) {
   console.error("Erreur MongoDB :", error.message);
   process.exitCode = 1;

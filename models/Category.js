@@ -4,17 +4,11 @@ const categorySchema = new mongoose.Schema(
   {
     nom: {
       type: String,
+      required: [true, "Le nom de la catégorie est obligatoire"],
       trim: true,
     },
-   
-   
   },
-  
+  { timestamps: true },
 );
 
-
-
-
-const category = mongoose.model("Category", categorySchema);
-
-export default category;
+export default mongoose.model("Category", categorySchema);
