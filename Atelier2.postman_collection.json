@@ -468,7 +468,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) { pm.test('Le rôle est user et le mot de passe reste privé', () => { const account = pm.response.json(); pm.expect(account.role).to.eql('user'); pm.expect('password' in account).to.eql(false); }); }"
+              "if (pm.response.code === 201) { pm.test('Inscription confirmée', () => pm.expect(pm.response.json()).to.eql('User bien enregistre')); }"
             ]
           }
         }

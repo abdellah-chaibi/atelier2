@@ -1,12 +1,12 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 
 function readCredentials(body) {
   const { userName, password } = body ?? {};
   if (typeof userName !== "string" || !userName.trim() ||
-      typeof password !== "string" || !password.trim() ||
-      Buffer.byteLength(password) > 72) {
+    typeof password !== "string" || !password.trim() ||
+    Buffer.byteLength(password) > 72) {
     return null;
   }
   return { userName: userName.trim(), password };
@@ -15,20 +15,45 @@ function readCredentials(body) {
 export async function register(req, resp) {
   const credentials = readCredentials(req.body);
   if (!credentials) {
-    return resp.status(400).json({
-      message: "Nom d'utilisateur et mot de passe requis (72 octets maximum pour le mot de passe)",
-    });
+    return resp.status(400).json("Champs obligatoires ou invalides");
   }
+  const { userName, password } = credentials;
 
   try {
-    const password = await bcrypt.hash(credentials.password, 10);
-    const user = await User.create({ userName: credentials.userName, password });
-    return resp.status(201).json({ userid: user.id, userName: user.userName, role: user.role });
+    const existingUser = await User.findOne({
+      userName: userName
+    });
+
+    if (existingUser) {
+      return resp.status(409).json(
+        "Utilisateur deja existant"
+      );
+    }
+
+    const salt = await bcrypt.genSalt();
+
+    const hashedPassword = await bcrypt.hash(
+      password,
+      salt
+    );
+
+    await User.create({
+      userName: userName,
+      password: hashedPassword,
+      role: "USER"
+    });
+
+    return resp.status(201).json(
+      "User bien enregistre"
+    );
+
   } catch (error) {
     if (error.code === 11000) {
-      return resp.status(409).json({ message: "Ce nom d'utilisateur est déjà utilisé" });
+      return resp.status(409).json("Utilisateur deja existant");
     }
-    return resp.status(500).json({ message: "Erreur interne du serveur" });
+    return resp.status(500).json(
+      "Erreur serveur"
+    );
   }
 }
 
@@ -38,7 +63,7 @@ export async function login(req, resp) {
     return resp.status(400).json({ message: "Identifiants invalides" });
   }
 
-  const secret = process.env.JWT_SECRET;
+  const secret = process.env.SECRET || process.env.JWT_SECRET;
   if (!secret) {
     return resp.status(500).json({ message: "JWT_SECRET doit être configuré sur le serveur" });
   }
@@ -49,7 +74,11 @@ export async function login(req, resp) {
       return resp.status(401).json({ message: "Identifiants incorrects" });
     }
 
-    const token = jwt.sign({ role: user.role }, secret, { subject: user.id, expiresIn: "1h" });
+    const token = jwt.sign({ username: user.userName, role: user.role }, secret, {
+      algorithm: "HS256",
+      subject: user.id,
+      expiresIn: "1h",
+    });
     return resp.json({ token, userid: user.id, role: user.role });
   } catch {
     return resp.status(500).json({ message: "Erreur interne du serveur" });
