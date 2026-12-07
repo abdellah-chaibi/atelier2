@@ -7,10 +7,11 @@ function App() {
     <>
       <Header />
       <main className="home-content">
-        <p>Cette application permet de consulter les produits et de suivre leurs prix et les quantités en stock.</p>
+        <p>  Cette application permet de consulter les produits et de suivre  leurs prix et les quantités en stock.</p>
         <ProductInfo />
       </main>
     </>
-  )}
+  )
+}
 
 export default App
