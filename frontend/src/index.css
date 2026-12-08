@@ -1,13 +1,20 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
-margin: 0;
-font-family: Arial, sans-serif;
-background-color: #f4f6f9;
+  margin: 0;
+  background: #f4f7fb;
+  color: #142c46;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
 }
 
-h1 {
-color: #17365d;
+button,
+input {
+  font: inherit;
 }
 
-h2 {
-color: #087e8b;
+a {
+  color: #076583;
 }

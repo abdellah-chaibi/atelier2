@@ -1,17 +1,45 @@
-import Header from './components/Header.jsx'
-import ProductInfo from './components/ProductInfo.jsx'
+import { useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import Navbar from './components/Navbar.jsx'
+import HomePage from './pages/HomePage.jsx'
+import BooksPage from './pages/BooksPage.jsx'
+import BookDetailsPage from './pages/BookDetailsPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import ErrorPage from './pages/ErrorPage.jsx'
 import './App.css'
 
-function App() {
+const initialBooks = [
+  { id: 1, title: 'Clean Code', author: 'Robert C. Martin', price: 250 },
+  { id: 2, title: 'Learning React', author: 'Alex Banks', price: 180 },
+  { id: 3, title: 'Effective Java', author: 'Joshua Bloch', price: 300 },
+  { id: 4, title: 'Refactoring', author: 'Martin Fowler', price: 280 },
+]
+
+export default function App() {
+  const [books, setBooks] = useState(initialBooks)
+
+  function addBook(book) {
+    setBooks(previousBooks => [...previousBooks, book])
+  }
+
+  function deleteBook(id) {
+    setBooks(previousBooks => previousBooks.filter(book => book.id !== id))
+  }
+
   return (
     <>
-      <Header />
-      <main className="home-content">
-        <p>  Cette application permet de consulter les produits et de suivre  leurs prix et les quantités en stock.</p>
-        <ProductInfo />
+      <Navbar />
+      <main className="container">
+        <Routes>
+          <Route path="/" element={<HomePage totalBooks={books.length} />} />
+          <Route path="/books" element={<BooksPage books={books} onAdd={addBook} onDelete={deleteBook} />} />
+          <Route path="/books/:id" element={<BookDetailsPage books={books} />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<ErrorPage />} />
+        </Routes>
       </main>
     </>
   )
 }
-
-export default App
