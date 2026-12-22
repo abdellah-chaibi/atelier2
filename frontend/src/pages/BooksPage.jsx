@@ -21,7 +21,9 @@ export default function BooksPage({ books, onAdd, onDelete }) {
         <p role="status">Total des livres : {books.length} · Résultats : {filteredBooks.length}</p>
         {filteredBooks.length === 0 && <p>Aucun livre trouvé.</p>}
         <div className="books-grid">
-          {filteredBooks.map(book => <BookCard key={book.id} book={book} onDelete={onDelete} />)}
+          {filteredBooks.map(book => (
+            <BookCard key={book._id} book={book} onDelete={onDelete} />
+          ))}
         </div>
       </section>
     </>

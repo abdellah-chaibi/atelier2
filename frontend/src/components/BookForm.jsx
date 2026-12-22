@@ -4,22 +4,29 @@ export default function BookForm({ onAdd }) {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [price, setPrice] = useState('')
-  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const amount = Number(price)
-
     if (!title.trim() || !author.trim() || !Number.isFinite(amount) || amount <= 0) {
-      setError('Saisissez un titre, un auteur et un prix supérieur à zéro.')
+      setError('Informations invalides.')
       return
     }
 
-    onAdd({ id: crypto.randomUUID(), title: title.trim(), author: author.trim(), price: amount })
-    setTitle('')
-    setAuthor('')
-    setPrice('')
-    setError('')
+    try {
+      setSaving(true)
+      setError(null)
+      await onAdd({ title: title.trim(), author: author.trim(), price: amount })
+      setTitle('')
+      setAuthor('')
+      setPrice('')
+    } catch {
+      setError("Impossible d'ajouter le livre.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -32,8 +39,10 @@ export default function BookForm({ onAdd }) {
       <label htmlFor="price">Prix (DH)</label>
       <input id="price" type="number" min="0.01" step="0.01" value={price}
         onChange={event => setPrice(event.target.value)} required />
-      {error && <p role="alert">{error}</p>}
-      <button type="submit">Ajouter le livre</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="submit" disabled={saving}>
+        {saving ? 'Enregistrement...' : 'Ajouter le livre'}
+      </button>
     </form>
   )
 }

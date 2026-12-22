@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import mongoose from "mongoose";
 import bookRouter from "./routes/book_routes.js";
 import categoryRouter from "./routes/Category_routes.js";
@@ -10,6 +11,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/DB_CATALOGUE";
 
+app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
 app.get("/", (_req, resp) => {

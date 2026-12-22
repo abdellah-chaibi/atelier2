@@ -34,6 +34,15 @@
   background: #076583;
 }
 
+.nav-logout {
+  padding: 8px 12px;
+  background: #b12b3b;
+}
+
+.nav-logout:hover {
+  background: #8f202e;
+}
+
 .container {
   max-width: 1100px;
   margin: 30px auto;
@@ -55,6 +64,36 @@
   border-radius: 12px;
   background: white;
   overflow-wrap: anywhere;
+}
+
+.error {
+  color: #b91c1c;
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 10px 0;
+}
+
+.loading {
+  color: #087ea4;
+  background-color: #edf7fc;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.success {
+  color: #166534;
+  background-color: #dcfce7;
+  padding: 12px;
+  border-radius: 6px;
 }
 
 .book-card h3,
