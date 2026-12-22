@@ -69,7 +69,7 @@ export default function App() {
   function handleLogout() {
     localStorage.removeItem('jwtToken')
     setIsAuthenticated(false)
-    navigate('/')
+    navigate('/login', { replace: true })
   }
 
   return (
